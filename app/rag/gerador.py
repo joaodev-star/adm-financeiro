@@ -1,4 +1,5 @@
 """Etapa de GERAÇÃO do RAG: o Gemini escreve a resposta a partir do contexto."""
+import asyncio
 import logging
 
 from google.genai import errors, types
@@ -53,14 +54,23 @@ async def gerar_resposta(pergunta: str, modo: str, encontrados: list[tuple[Docum
 
     ultimo_erro: errors.APIError | None = None
     for modelo in modelos_geracao():
-        try:
-            resposta = await cliente.aio.models.generate_content(model=modelo, contents=prompt, config=config)
-        except errors.APIError as erro:
-            logger.warning("Falha no modelo %s: %s %s", modelo, erro.code, erro.message)
-            if erro.code in CODIGOS_PARA_TENTAR_OUTRO:
-                ultimo_erro = erro
-                continue
-            raise traduzir_erro(erro) from erro
+        resposta = None
+        for tentativa in range(2):  # modelo sobrecarregado (5xx) ganha uma segunda chance
+            try:
+                resposta = await cliente.aio.models.generate_content(model=modelo, contents=prompt, config=config)
+                break
+            except errors.APIError as erro:
+                logger.warning("Falha no modelo %s: %s %s", modelo, erro.code, erro.message)
+                if erro.code not in CODIGOS_PARA_TENTAR_OUTRO:
+                    raise traduzir_erro(erro) from erro
+                # Guarda o erro mais útil para o usuário: "sobrecarregado" vale mais que "modelo não existe"
+                if ultimo_erro is None or erro.code != 404:
+                    ultimo_erro = erro
+                if erro.code < 500 or tentativa == 1:
+                    break
+                await asyncio.sleep(2)
+        if resposta is None:
+            continue
         texto = (resposta.text or "").strip()
         if not texto:
             raise ErroIA("O Gemini não devolveu uma resposta. Tente novamente.")
