@@ -45,7 +45,7 @@ SECRET_KEY = os.getenv("SECRET_KEY", "troque-esta-chave-em-producao")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
 # Modelos tentados em sequência caso o principal não esteja disponível para a chave
-GEMINI_FALLBACK_MODELS = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-flash-latest"]
+GEMINI_FALLBACK_MODELS = ["gemini-3.5-flash", "gemini-3.8-flash", "gemini-2.5-flash", "gemini-flash-latest"]
 
 # GitHub (para mostrar o código da última atualização na tela principal)
 GITHUB_REPO = os.getenv("GITHUB_REPO", "")  # formato: usuario/repositorio
