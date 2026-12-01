@@ -1,0 +1,141 @@
+/* ---------- Consulta com RAG (etapa 3) ---------- */
+
+.chip-exemplo {
+  font-size: 0.8rem;
+  border-radius: 999px;
+  text-align: left;
+}
+
+.grupo-modo .btn {
+  font-size: 0.875rem;
+}
+
+.como-funciona summary {
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.cartao-rag .card-header {
+  border-top: 3px solid var(--bs-secondary);
+  color: var(--bs-body-color);
+  font-size: 1rem;
+}
+
+.cartao-simples .card-header {
+  border-top-color: #6f42c1;
+}
+
+.cartao-semantico .card-header {
+  border-top-color: #198754;
+}
+
+.resposta-llm {
+  background: var(--bs-tertiary-bg);
+  border-radius: 0.5rem;
+  padding: 0.85rem 1rem 0.35rem;
+  margin-bottom: 0.5rem;
+  line-height: 1.55;
+}
+
+.resposta-llm ul,
+.resposta-llm ol {
+  padding-left: 1.25rem;
+}
+
+.lista-docs li + li {
+  border-top: 1px solid var(--bs-border-color);
+}
+
+.lista-docs summary {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.45rem 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.lista-docs summary::-webkit-details-marker {
+  display: none;
+}
+
+.lista-docs .posicao {
+  color: var(--bs-secondary-color);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.lista-docs .doc-titulo {
+  overflow-wrap: anywhere;
+}
+
+.lista-docs .doc-nota {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lista-docs .barra {
+  width: 56px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bs-secondary-bg);
+  overflow: hidden;
+}
+
+.lista-docs .barra span {
+  display: block;
+  height: 100%;
+  background: var(--bs-secondary);
+}
+
+.cartao-simples .lista-docs .barra span {
+  background: #6f42c1;
+}
+
+.cartao-semantico .lista-docs .barra span {
+  background: #198754;
+}
+
+.lista-docs .valor {
+  min-width: 2.75rem;
+  text-align: right;
+}
+
+.doc-texto {
+  padding: 0 0 0.75rem 2rem;
+}
+
+.doc-texto pre {
+  white-space: pre-wrap;
+  font-size: 0.75rem;
+  background: var(--bs-tertiary-bg);
+  border-radius: 0.375rem;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.35rem;
+  max-height: 260px;
+  overflow: auto;
+}
+
+@media (max-width: 575.98px) {
+  .lista-docs .barra {
+    display: none;
+  }
+
+  .grupo-modo {
+    flex-direction: column;
+  }
+
+  .grupo-modo > .btn {
+    border-radius: var(--bs-border-radius) !important;
+    margin-left: 0 !important;
+  }
+}
+
+.como-funciona summary {
+  color: #0d6efd;
+}
