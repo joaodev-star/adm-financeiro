@@ -13,7 +13,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from app.config import ADMIN_PASSWORD, ADMIN_USER, BASE_DIR, SECRET_KEY
 from app.database import get_db
 from app.models import STATUS_ATIVO, Classificacao, MovimentoContas, ParcelaContas, Pessoa
-from app.routers import classificacao, contas, notas, pessoas
+from app.routers import classificacao, consulta, contas, notas, pessoas
 from app.seed import inicializar_banco
 from app.templating import render
 
@@ -45,6 +45,7 @@ app.include_router(pessoas.router)
 app.include_router(classificacao.router)
 app.include_router(contas.router)
 app.include_router(notas.router)
+app.include_router(consulta.router)
 
 
 @app.get("/health")
