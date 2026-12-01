@@ -52,3 +52,10 @@ GITHUB_REPO = os.getenv("GITHUB_REPO", "")  # formato: usuario/repositorio
 GITHUB_BRANCH = os.getenv("GITHUB_BRANCH", "main")
 
 MAX_PDF_MB = 10
+
+# Consulta com RAG (etapa 3)
+GEMINI_EMBEDDING_MODEL = os.getenv("GEMINI_EMBEDDING_MODEL", "gemini-embedding-001")
+# Usado se o modelo principal não existir ou atingir o limite (os vetores são refeitos com ele)
+GEMINI_EMBEDDING_FALLBACK = ["gemini-embedding-2"]
+RAG_DIMENSOES = int(os.getenv("RAG_DIMENSOES", "768"))  # tamanho de cada vetor (embedding)
+RAG_TOP_K = int(os.getenv("RAG_TOP_K", "6"))  # quantos documentos vão para o contexto do LLM

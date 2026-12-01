@@ -92,3 +92,22 @@ class ParcelaContas(Base):
     situacao: Mapped[str] = mapped_column(String(10), default="ABERTA")
 
     movimento: Mapped[MovimentoContas] = relationship(back_populates="parcelas")
+
+
+class RagEmbedding(Base):
+    """Índice vetorial do RAG semântico (etapa 3).
+
+    Cada linha guarda o embedding (vetor) de um documento da base de conhecimento:
+    uma conta, uma pessoa, uma classificação ou um resumo. O hash do texto indica
+    se o documento mudou e precisa de um embedding novo.
+    """
+
+    __tablename__ = "rag_embeddings"
+
+    chave: Mapped[str] = mapped_column(String(60), primary_key=True)  # ex.: "conta:3"
+    tipo: Mapped[str] = mapped_column(String(20))
+    hash: Mapped[str] = mapped_column(String(64))
+    modelo: Mapped[str] = mapped_column(String(60))
+    dimensoes: Mapped[int] = mapped_column(Integer)
+    vetor: Mapped[str] = mapped_column(Text)  # lista de números em JSON
+    atualizado_em: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
