@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block titulo %}Consulta com IA (RAG){% endblock %}
+{% block estilos %}<link href="/static/consulta.css" rel="stylesheet">{% endblock %}
+{% block conteudo %}
+<h1 class="titulo-pagina"><i class="bi bi-chat-square-text"></i> Consulta com IA (RAG)</h1>
+
+{% if not chave_configurada %}
+<div class="alert alert-warning">Chave do Gemini não configurada (variável <code>GEMINI_API_KEY</code>).</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">3ª Etapa — Pergunte sobre os dados do banco</div>
+  <div class="card-body">
+    <p class="text-muted">Digite uma pergunta em linguagem natural. O agente busca os registros relevantes no banco de dados
+      (<strong>RAG Simples</strong> por palavras-chave ou <strong>RAG Semântico</strong> por embeddings) e o Gemini elabora a resposta.</p>
+    <form id="form-consulta" novalidate>
+      <label class="visually-hidden" for="pergunta">Digite sua pergunta</label>
+      <textarea class="form-control form-control-lg" id="pergunta" rows="2" maxlength="500" placeholder="Ex.: Quanto tenho a pagar no total?" required></textarea>
+
+      <div class="d-flex flex-wrap gap-2 mt-2" aria-label="Exemplos de perguntas">
+        {% for exemplo in exemplos %}
+        <button type="button" class="btn btn-sm btn-light border chip-exemplo">{{ exemplo }}</button>
+        {% endfor %}
+      </div>
+
+      <div class="row g-2 align-items-center mt-3">
+        <div class="col-lg">
+          <div class="btn-group w-100 grupo-modo" role="radiogroup" aria-label="Tipo de busca">
+            <input type="radio" class="btn-check" name="modo" id="modo-comparar" value="comparar" checked>
+            <label class="btn btn-outline-dark" for="modo-comparar"><i class="bi bi-layout-split"></i> Comparar os dois</label>
+            <input type="radio" class="btn-check" name="modo" id="modo-simples" value="simples">
+            <label class="btn btn-outline-dark" for="modo-simples"><i class="bi bi-fonts"></i> RAG Simples</label>
+            <input type="radio" class="btn-check" name="modo" id="modo-semantico" value="semantico">
+            <label class="btn btn-outline-dark" for="modo-semantico"><i class="bi bi-diagram-3"></i> RAG Semântico</label>
+          </div>
+        </div>
+        <div class="col-lg-auto d-grid">
+          <button type="submit" class="btn btn-primary btn-lg px-4" id="btn-perguntar">
+            <i class="bi bi-send" id="icone-perguntar"></i> <span id="btn-perguntar-texto">Perguntar</span>
+          </button>
+        </div>
+      </div>
+      <div id="erro-consulta" class="alert alert-danger mt-3 mb-0" role="alert" hidden></div>
+    </form>
+  </div>
+  <div class="card-footer small text-muted d-flex flex-column flex-md-row align-items-md-center gap-2">
+    <div class="d-flex gap-2 align-items-baseline flex-grow-1">
+      <i class="bi bi-database"></i>
+      <span id="status-indice"
+        data-documentos="{{ status.documentosNaBase }}"
+        data-indexados="{{ status.indexados }}"
+        data-modelo="{{ status.modelo or status.modeloConfigurado }}"
+        data-dimensoes="{{ status.dimensoes or '' }}"
+        data-atualizado="{{ status.atualizadoEm or '' }}"></span>
+    </div>
+    <button type="button" class="btn btn-sm btn-link p-0 text-nowrap align-self-start align-self-md-center" id="btn-reindexar"><i class="bi bi-arrow-repeat"></i> Refazer índice vetorial</button>
+  </div>
+</div>
+
+<details class="card como-funciona">
+  <summary class="card-body py-2 fw-semibold">Como o agente de consulta funciona</summary>
+  <div class="card-body pt-0 small">
+    <ol class="mb-2">
+      <li><strong>Base de conhecimento:</strong> cada conta, pessoa e classificação do banco vira um documento de texto, além de resumos com os totais já calculados (geral, vencimentos por mês, por classificação e por pessoa).</li>
+      <li><strong>Recuperar:</strong> o <em>RAG Simples</em> procura as palavras da pergunta nos documentos e ordena pelo ranking BM25. O <em>RAG Semântico</em> transforma a pergunta e os documentos em embeddings (vetores do Gemini) e ordena pela similaridade de cosseno, então encontra o mesmo assunto mesmo com palavras diferentes.</li>
+      <li><strong>Aumentar:</strong> os {{ status.topK }} documentos mais relevantes formam o contexto.</li>
+      <li><strong>Gerar:</strong> o Gemini recebe a pergunta e o contexto e escreve a resposta usando somente esses dados.</li>
+    </ol>
+    <p class="mb-0 text-muted">Os embeddings ficam guardados na tabela <code>rag_embeddings</code>; só documentos novos ou alterados geram embedding de novo.</p>
+  </div>
+</details>
+
+<section id="area-resultado" aria-live="polite" hidden>
+  <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
+    <h2 class="h5 mb-0">Pergunta: <span id="resultado-pergunta" class="fw-normal"></span></h2>
+    <span class="small text-muted" id="resultado-quando"></span>
+  </div>
+  <div class="row g-3" id="cartoes-resultado"></div>
+</section>
+{% endblock %}
+
+{% block scripts %}<script src="/static/consulta.js"></script>{% endblock %}
